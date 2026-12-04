@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { consultationDestination } from "@/lib/booking";
 import { ArrowLeft } from "lucide-react";
 import { fallbackHomePage } from "@/content/fallbacks";
 import { controlledLinkHref } from "@/sanity/lib/links";
@@ -29,7 +30,7 @@ export function HeroSection({ content = fallbackHomePage.hero }: { content?: Hom
                         {content.description}
                     </p>
                     <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                        <Link href={controlledLinkHref(content.primaryButton)} className="inline-flex min-h-14 items-center justify-center gap-5 rounded-xl bg-primary px-7 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4">
+                        <Link href={controlledLinkHref(consultationDestination(content.primaryButton))} className="inline-flex min-h-14 items-center justify-center gap-5 rounded-xl bg-primary px-7 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4">
                             {content.primaryButton.label}
                             <ArrowLeft className="size-5" aria-hidden="true" />
                         </Link>

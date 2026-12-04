@@ -1,4 +1,4 @@
-export const publicRoutes = ["/", "/about", "/services", "/success-stories", "/portfolio", "/blog", "/contact"] as const;
+export const publicRoutes = ["/", "/about", "/services", "/success-stories", "/portfolio", "/blog", "/contact", "/book"] as const;
 export type PublicRoute = (typeof publicRoutes)[number];
 export type PublicPageSitemapEntry = { route: PublicRoute; updatedAt?: string };
 

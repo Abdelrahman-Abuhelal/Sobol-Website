@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { getBookingUrl } from "@/lib/booking";
 import { getPublicPageSitemapEntries, getSiteSettingsForMetadata } from "@/sanity/lib/data";
 import { publicRoutes } from "@/sanity/lib/types";
 import { getArticleSitemapEntries, getSolutionSitemapEntries, getSuccessStorySitemapEntries } from "@/sanity/lib/data";
@@ -13,8 +14,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
   const base = (settings.publicSiteUrl || process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
   const publicPageUpdates = new Map(publicPages.map((page) => [page.route, page.updatedAt]));
+  const bookingEnabled = Boolean(getBookingUrl());
   return [
-    ...publicRoutes.filter((route) => route !== "/portfolio").map((route) => ({
+    ...publicRoutes.filter((route) => route !== "/portfolio" && (route !== "/book" || bookingEnabled)).map((route) => ({
       url: `${base}${route === "/" ? "" : route}`,
       lastModified: publicPageUpdates.get(route),
       changeFrequency: "monthly" as const,

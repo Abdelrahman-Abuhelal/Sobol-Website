@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
+import { consultationDestination } from "@/lib/booking";
 import { getArticleViewCounts } from "@/lib/google-analytics";
 import { fallbackAboutPage, fallbackBlogPage, fallbackContactPage, fallbackHomePage, fallbackNavigation, fallbackPortfolioPage, fallbackServicesPage, fallbackSiteSettings, fallbackSuccessStoriesPage } from "@/content/fallbacks";
 import { fallbackSolutionPages, getFallbackSolutionPage } from "@/content/solution-pages";
@@ -18,7 +19,7 @@ export const getSiteSettings = cache(async () => withFallback(await sanityFetch<
 export const getSiteSettingsForMetadata = cache(async () => withFallback(await sanityFetch<SiteSettings>({ query: siteSettingsQuery, tag: "siteSettings", stega: false }), fallbackSiteSettings, "siteSettings"));
 export const getNavigation = cache(async () => {
   const navigation = withFallback(await sanityFetch<Navigation>({ query: navigationQuery, tag: "navigation" }), fallbackNavigation, "navigation");
-  return withSuccessStoriesNavigation(navigation);
+  return withSuccessStoriesNavigation({ ...navigation, headerCta: consultationDestination(navigation.headerCta) });
 });
 export const getHomePage = cache(async () => withFallback(await sanityFetch<HomePage>({ query: homePageQuery, tag: "homePage" }), fallbackHomePage, "homePage"));
 export const getAboutPage = cache(async () => withFallback(await sanityFetch<AboutPage>({ query: aboutPageQuery, tag: "aboutPage" }), fallbackAboutPage, "aboutPage"));
