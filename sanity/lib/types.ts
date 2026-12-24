@@ -1,4 +1,6 @@
-export const publicRoutes = ["/", "/about", "/services", "/success-stories", "/portfolio", "/blog", "/contact", "/book"] as const;
+import { clientPortalPath } from "@/content/client-portal";
+
+export const publicRoutes = ["/", "/about", "/services", clientPortalPath, "/success-stories", "/portfolio", "/blog", "/contact", "/book"] as const;
 export type PublicRoute = (typeof publicRoutes)[number];
 export type PublicPageSitemapEntry = { route: PublicRoute; updatedAt?: string };
 
@@ -177,6 +179,7 @@ export type BlogPage = { _id?: string; seo?: Seo; pageIntro: PageIntroData; sect
 export type ContactPage = { _id?: string; seo?: Seo; pageIntro: PageIntroData; contactSection: ContactSection };
 
 export type ArticleAuthor = {
+  type?: "Organization";
   name: string;
   slug: string;
   role: string;

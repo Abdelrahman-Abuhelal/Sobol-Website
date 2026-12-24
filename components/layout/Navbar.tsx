@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { CalendarCheck, Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { fallbackNavigation } from "@/content/fallbacks";
+import { clientPortalName, clientPortalPath } from "@/content/client-portal";
 import { controlledLinkHref, isExternalLink } from "@/sanity/lib/links";
 import type { Navigation } from "@/sanity/lib/types";
 
@@ -14,6 +15,11 @@ export function Navbar({ navigation = fallbackNavigation }: { navigation?: Navig
     const [isOpen, setIsOpen] = useState(false);
     const pathname = usePathname();
     const navLinks = navigation.headerLinks.filter((link) => !link.isHidden).map((link) => ({ name: link.label, href: controlledLinkHref(link.destination), external: isExternalLink(link.destination) }));
+    if (!navLinks.some((link) => link.href === clientPortalPath)) {
+        const servicesIndex = navLinks.findIndex((link) => link.href === "/services");
+        navLinks.splice(servicesIndex < 0 ? navLinks.length : servicesIndex + 1, 0,
+            { name: clientPortalName, href: clientPortalPath, external: false });
+    }
     const headerCtaHref = controlledLinkHref(navigation.headerCta);
 
     return (
@@ -41,11 +47,11 @@ export function Navbar({ navigation = fallbackNavigation }: { navigation?: Navig
                             {navLinks.map((link) => (
                                 <Link
                                     key={link.href}
-                                    href={link.href}
+                                    href={link.href === clientPortalPath ? `${clientPortalPath}?from=navigation` : link.href}
                                     target={link.external ? "_blank" : undefined}
                                     rel={link.external ? "noreferrer" : undefined}
                                     aria-current={pathname === link.href ? "page" : undefined}
-                                    className={`relative px-1 py-2 text-[0.85rem] font-semibold transition-colors after:absolute after:inset-x-1 after:-bottom-[1.25rem] after:h-0.5 after:origin-right after:bg-primary after:transition-transform ${pathname === link.href ? "text-secondary after:scale-x-100" : "text-secondary/68 after:scale-x-0 hover:text-primary"}`}
+                                    className={`relative whitespace-nowrap px-1 py-2 text-[0.85rem] font-semibold transition-colors after:absolute after:inset-x-1 after:-bottom-[1.25rem] after:h-0.5 after:origin-right after:bg-primary after:transition-transform ${pathname === link.href ? "text-secondary after:scale-x-100" : "text-secondary/68 after:scale-x-0 hover:text-primary"}`}
                                 >
                                     {link.name}
                                 </Link>
@@ -91,7 +97,7 @@ export function Navbar({ navigation = fallbackNavigation }: { navigation?: Navig
                             {navLinks.map((link) => (
                                 <Link
                                     key={link.href}
-                                    href={link.href}
+                                    href={link.href === clientPortalPath ? `${clientPortalPath}?from=navigation` : link.href}
                                     target={link.external ? "_blank" : undefined}
                                     rel={link.external ? "noreferrer" : undefined}
                                     aria-current={pathname === link.href ? "page" : undefined}

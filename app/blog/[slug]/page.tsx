@@ -28,7 +28,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const title = article.seo?.metaTitle || article.title;
   const description = article.seo?.metaDescription || article.excerpt;
   const shareImage = article.seo?.openGraphImage || article.featuredImage;
-  const imageUrl = editorialImageUrl(shareImage, 1200);
+  const shareImageSrc = editorialImageUrl(shareImage, 1200);
+  const imageUrl = shareImageSrc ? new URL(shareImageSrc, base).toString() : undefined;
   return {
     metadataBase: base,
     title,
@@ -64,7 +65,7 @@ export default async function ArticlePage({ params }: PageProps) {
         "@type": "BlogPosting", "@id": `${canonical}#article`, headline: article.title,
         description: article.excerpt, url: canonical, inLanguage: "ar",
         datePublished: article.publishedAt, dateModified: article.updatedAt || article._updatedAt || article.publishedAt,
-        author: {
+        author: article.author.type === "Organization" ? { "@id": `${siteBase}/#organization` } : {
           "@type": "Person",
           "@id": `${siteBase}/#person-${article.author.slug}`,
           name: article.author.name,
@@ -74,7 +75,7 @@ export default async function ArticlePage({ params }: PageProps) {
         },
         reviewedBy: article.reviewer ? { "@type": "Person", name: article.reviewer.name, jobTitle: article.reviewer.role } : undefined,
         publisher: { "@id": `${siteBase}/#organization` },
-        image: imageSrc ? { "@type": "ImageObject", url: imageSrc } : undefined,
+        image: imageSrc ? { "@type": "ImageObject", url: new URL(imageSrc, siteBase).toString() } : undefined,
         articleSection: article.categories?.map((category) => category.title),
         keywords: [...(article.categories?.map((category) => category.title) || []), ...(article.author.expertise || [])],
         about: article.categories?.map((category) => ({ "@type": "Thing", name: category.title })),

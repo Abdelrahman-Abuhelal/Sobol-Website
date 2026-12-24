@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { PortableText, type PortableTextComponents } from "@portabletext/react";
 import { editorialImageUrl } from "@/sanity/lib/image";
 
@@ -16,6 +17,7 @@ const components: PortableTextComponents = {
     number: ({ children }) => <ol className="my-7 list-decimal space-y-3 pr-6 text-lg leading-[2] marker:font-bold marker:text-primary">{children}</ol>,
   },
   marks: {
+    internalLink: ({ children, value }) => <Link href={value.href} className="font-bold text-primary underline decoration-primary/35 underline-offset-4 hover:decoration-primary">{children}</Link>,
     externalLink: ({ children, value }) => <a href={value?.href} target="_blank" rel="noreferrer" className="font-bold text-primary underline decoration-primary/35 underline-offset-4 hover:decoration-primary">{children}</a>,
   },
   types: {

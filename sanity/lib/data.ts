@@ -4,6 +4,7 @@ import { consultationDestination } from "@/lib/booking";
 import { getArticleViewCounts } from "@/lib/google-analytics";
 import { fallbackAboutPage, fallbackBlogPage, fallbackContactPage, fallbackHomePage, fallbackNavigation, fallbackPortfolioPage, fallbackServicesPage, fallbackSiteSettings, fallbackSuccessStoriesPage } from "@/content/fallbacks";
 import { fallbackSolutionPages, getFallbackSolutionPage } from "@/content/solution-pages";
+import { portalArticle } from "@/content/portal-article";
 import { isSanityConfigured } from "@/sanity/env";
 import { withSuccessStoriesNavigation } from "@/sanity/lib/links";
 import { sanityFetch } from "@/sanity/lib/fetch";
@@ -27,11 +28,18 @@ export const getServicesPage = cache(async () => withFallback(await sanityFetch<
 export const getPortfolioPage = cache(async () => withFallback(await sanityFetch<PortfolioPage>({ query: portfolioPageQuery, tag: "portfolioPage" }), fallbackPortfolioPage, "portfolioPage"));
 export const getBlogPage = cache(async () => withFallback(await sanityFetch<BlogPage>({ query: blogPageQuery, tag: "blogPage" }), fallbackBlogPage, "blogPage"));
 export const getContactPage = cache(async () => withFallback(await sanityFetch<ContactPage>({ query: contactPageQuery, tag: "contactPage" }), fallbackContactPage, "contactPage"));
-export const getArticles = cache(async () => (await sanityFetch<ArticleCard[]>({ query: articlesQuery, tag: "article" })) || []);
+export const getArticles = cache(async () => includePortalArticle((await sanityFetch<ArticleCard[]>({ query: articlesQuery, tag: "article" })) || [], portalArticle));
 export const getCachedArticleViewCounts = unstable_cache(getArticleViewCounts, ["article-view-counts"], { revalidate: 900 });
-export const getArticleBySlug = cache(async (slug: string) => sanityFetch<Article>({ query: articleBySlugQuery, params: { slug }, tag: "article" }));
-export const getArticleSlugs = cache(async () => (await sanityFetch<string[]>({ query: articleSlugsQuery, tag: "article", stega: false, requestless: true })) || []);
-export const getArticleSitemapEntries = cache(async () => (await sanityFetch<ArticleSitemapEntry[]>({ query: articleSitemapQuery, tag: "article", stega: false, requestless: true })) || []);
+export const getArticleBySlug = cache(async (slug: string) =>
+  (await sanityFetch<Article>({ query: articleBySlugQuery, params: { slug }, tag: "article" })) ?? (slug === portalArticle.slug ? portalArticle : null));
+export const getArticleSlugs = cache(async () => [...new Set([...(await sanityFetch<string[]>({ query: articleSlugsQuery, tag: "article", stega: false, requestless: true }) || []), portalArticle.slug])]);
+export const getArticleSitemapEntries = cache(async () => includePortalArticle((await sanityFetch<ArticleSitemapEntry[]>({ query: articleSitemapQuery, tag: "article", stega: false, requestless: true })) || [], {
+  slug: portalArticle.slug, publishedAt: portalArticle.publishedAt,
+}));
+
+function includePortalArticle<T extends { slug: string }>(articles: T[], fallback: T) {
+  return articles.some(({ slug }) => slug === fallback.slug) ? articles : [...articles, fallback];
+}
 export const getPublicPageSitemapEntries = cache(async () =>
   (await sanityFetch<PublicPageSitemapEntry[]>({ query: publicPageSitemapQuery, tag: "publicPage", stega: false, requestless: true })) || [],
 );

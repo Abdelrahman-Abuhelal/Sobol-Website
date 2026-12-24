@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Navbar } from "@/components/layout/Navbar";
 import { HeroSection } from "@/components/home/HeroSection";
 import { HowWeHelpSection } from "@/components/home/HowWeHelpSection";
+import { ClientPortalCard } from "@/components/home/ClientPortalCard";
 import { Footer } from "@/components/layout/Footer";
 import { PageStructuredData } from "@/components/seo/PageStructuredData";
 import { SolutionDirectory } from "@/components/services/SolutionDirectory";
@@ -24,6 +25,7 @@ export default async function Home() {
       <HeroSection content={page.hero} />
       <HowWeHelpSection content={page.hero} />
       {page.showSolutionDirectory !== false && <SolutionDirectory compact />}
+      <ClientPortalCard />
       <Footer navigation={navigation} siteSettings={siteSettings} />
       <PageStructuredData
         settings={siteSettings}

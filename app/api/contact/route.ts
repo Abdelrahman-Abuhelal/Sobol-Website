@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
+import { clientPortalName, getPortalCampaign, getPortalSource, portalSources } from "@/content/client-portal";
 
 const serviceLabels: Record<string, string> = {
     firefighting: "استشارة إطفاء الحرائق",
     structuring: "استشارة ترتيب البيت الداخلي",
     growth: "استشارة النمو والتوسع",
     marketing: "استشارة تسويق",
+    "client-portal": clientPortalName,
     other: "أخرى",
 };
 
@@ -32,7 +34,7 @@ export async function POST(request: Request) {
         const service = clean(body.service, 60);
         const message = clean(body.message, 3000);
 
-        if (!name || !isValidEmail(email) || !phone || !serviceLabels[service]) {
+        if (!name || !isValidEmail(email) || !phone || !Object.hasOwn(serviceLabels, service)) {
             return NextResponse.json(
                 { error: "يرجى تعبئة الحقول المطلوبة بشكل صحيح." },
                 { status: 400 }
@@ -51,12 +53,16 @@ export async function POST(request: Request) {
             );
         }
 
+        const isPortalRequest = service === "client-portal";
+        const campaignSource = getPortalCampaign(body.campaignSource);
         const text = [
             `الاسم الكامل: ${name}`,
             `البريد الإلكتروني: ${email}`,
             `رقم الهاتف: ${phone}`,
             `الشركة / المشروع: ${company || "غير محدد"}`,
             `الخدمة المطلوبة: ${serviceLabels[service]}`,
+            ...(isPortalRequest ? [`مصدر الطلب: ${portalSources[getPortalSource(body.source)]}`] : []),
+            ...(isPortalRequest && campaignSource ? [`مصدر الحملة: ${campaignSource}`] : []),
             "",
             "تفاصيل إضافية:",
             message || "لا توجد تفاصيل إضافية.",
@@ -73,7 +79,7 @@ export async function POST(request: Request) {
                 from,
                 to: [to],
                 reply_to: email,
-                subject: `طلب استشارة جديد من ${name}`,
+                subject: isPortalRequest ? `طلب عرض — ${clientPortalName} — ${name}` : `طلب استشارة جديد من ${name}`,
                 text,
             }),
         });

@@ -6,6 +6,7 @@ import { ConsultationCTA } from "@/components/layout/ConsultationCTA";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { PageStructuredData } from "@/components/seo/PageStructuredData";
+import { clientPortalPath } from "@/content/client-portal";
 import { getGlobalContent, getSiteSettingsForMetadata, getSolutionPageBySlug, getSolutionPageSlugs } from "@/sanity/lib/data";
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -88,6 +89,13 @@ export default async function SolutionPageRoute({ params }: PageProps) {
         </section>
 
         <section className="border-t border-border py-14" aria-labelledby="related-heading"><div className="container-custom"><h2 id="related-heading" className="text-2xl font-black text-secondary">مواضيع مرتبطة</h2><div className="mt-6 grid gap-3 md:grid-cols-3">{relatedPages.map((item) => <Link key={item.slug} href={`/services/${item.slug}`} className="group flex items-center justify-between gap-4 rounded-xl border border-border p-5 font-black text-secondary hover:border-primary/45"><span>{item.shortTitle}</span><ArrowLeft className="size-4 text-primary transition-transform group-hover:-translate-x-1" aria-hidden="true" /></Link>)}</div></div></section>
+        {page.slug === "business-diagnosis" && (
+          <aside className="border-t border-border bg-surface-muted py-8">
+            <div className="container-custom">
+              <p className="leading-8 text-muted-foreground">إذا كنت تدير مشاريع تشخيص لعملائك، يمكنك متابعة خطة المشروع ومراجعة تقرير التشخيص معهم عبر <Link href={`${clientPortalPath}?from=diagnosis`} className="font-bold text-primary underline underline-offset-4">بوابة سُبُل</Link>.</p>
+            </div>
+          </aside>
+        )}
         <ConsultationCTA content={siteSettings.consultationCta} />
       </article>
       <Footer navigation={navigation} siteSettings={siteSettings} />
